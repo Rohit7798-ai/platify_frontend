@@ -1,7 +1,7 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import { UserProfile } from '../types';
-import { useCollection } from '../src/hooks/usePlantify';
+import { useCollection } from '../hooks/usePlantify';
 import { useNavigate } from 'react-router-dom';
 
 interface ProfileViewProps {

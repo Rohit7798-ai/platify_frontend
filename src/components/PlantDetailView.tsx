@@ -1,7 +1,7 @@
 
 import React, { useState, useRef } from 'react';
 import { useParams } from 'react-router-dom';
-import { usePlantDetail } from '../src/hooks/usePlantify';
+import { usePlantDetail } from '../hooks/usePlantify';
 import { PlantItem } from '../types';
 
 interface PlantDetailViewProps {

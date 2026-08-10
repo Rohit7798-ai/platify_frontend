@@ -1,6 +1,6 @@
 
 import React, { useState, useRef, useEffect } from 'react';
-import { useWaterCalculator } from '../src/hooks/usePlantify';
+import { useWaterCalculator } from '../hooks/usePlantify';
 
 const ToolsView: React.FC = () => {
   const [activeTool, setActiveTool] = useState<'calculator' | 'lightmeter'>('calculator');

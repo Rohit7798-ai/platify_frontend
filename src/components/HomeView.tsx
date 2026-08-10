@@ -1,6 +1,6 @@
 import React, { useRef, useEffect } from 'react';
 import { PlantItem } from '../types';
-import { useRecentScans } from '../src/hooks/usePlantify';
+import { useRecentScans } from '../hooks/usePlantify';
 
 interface HomeViewProps {
   onScanClick: () => void;

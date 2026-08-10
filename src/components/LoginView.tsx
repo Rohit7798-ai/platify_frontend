@@ -159,7 +159,7 @@ const LoginView: React.FC<LoginViewProps> = ({ initialMode = 'signin', onComplet
                                     onChange={(e) => setEmail(e.target.value)}
                                     placeholder="Email address"
                                     className="w-full bg-white/50 border border-emerald-900/10 focus:border-emerald-500/50 outline-none rounded-2xl py-4 pl-12 pr-4 text-emerald-900 placeholder:text-emerald-900/30 text-sm transition-all focus:bg-white/80 focus:ring-4 focus:ring-emerald-500/10"
-                                    required={mode !== 'updatePassword'}
+                                    required
                                 />
                             </div>
                         )}
@@ -176,7 +176,7 @@ const LoginView: React.FC<LoginViewProps> = ({ initialMode = 'signin', onComplet
                                     onChange={(e) => setPassword(e.target.value)}
                                     placeholder={mode === 'updatePassword' ? "New Password" : "Password"}
                                     className="w-full bg-white/50 border border-emerald-900/10 focus:border-emerald-500/50 outline-none rounded-2xl py-4 pl-12 pr-12 text-emerald-900 placeholder:text-emerald-900/30 text-sm transition-all focus:bg-white/80 focus:ring-4 focus:ring-emerald-500/10"
-                                    required={mode !== 'reset'}
+                                    required
                                 />
                                 <button
                                     type="button"

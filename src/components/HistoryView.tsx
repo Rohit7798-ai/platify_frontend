@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { scansApi } from '../src/api/scans.api';
-import { useAuth } from '../src/store/useAuthStore';
+import { scansApi } from '../api/scans.api';
+import { useAuth } from '../store/useAuthStore';
 import { ArrowLeft, Clock, Copy, ChevronRight, Search, Leaf, AlertTriangle } from 'lucide-react';
 
 interface Scan {

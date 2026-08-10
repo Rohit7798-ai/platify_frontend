@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { useIdentifyPlantBase64, useDiagnosePlantBase64 } from '../src/hooks/usePlantify';
-import { plantsApi } from '../src/api/plants.api';
-import { scansApi } from '../src/api/scans.api';
-import { useAuth } from '../src/store/useAuthStore';
+import { useIdentifyPlantBase64, useDiagnosePlantBase64 } from '../hooks/usePlantify';
+import { plantsApi } from '../api/plants.api';
+import { scansApi } from '../api/scans.api';
+import { useAuth } from '../store/useAuthStore';
 
 const loadingMessages = [
   "Scanning leaf patterns...",

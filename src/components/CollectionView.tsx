@@ -1,7 +1,7 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import { PlantItem } from '../types';
-import { useCollection, useRemoveFromCollection } from '../src/hooks/usePlantify';
+import { useCollection, useRemoveFromCollection } from '../hooks/usePlantify';
 
 interface CollectionViewProps {
   onPlantClick: (plant: PlantItem) => void;

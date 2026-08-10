@@ -1,6 +1,6 @@
 
 import React, { useState, useRef, useEffect } from 'react';
-import { useChatMessage } from '../src/hooks/usePlantify';
+import { useChatMessage } from '../hooks/usePlantify';
 import { ChatMessage } from '../types';
 
 // Utility to compress image inside the component to avoid prop drilling from App

@@ -3,7 +3,7 @@ import ToolsView from './ToolsView';
 import ARView from './ARView';
 import ConsultView from './ConsultView';
 import { PlantItem } from '../types';
-import { useRecentScans } from '../src/hooks/usePlantify';
+import { useRecentScans } from '../hooks/usePlantify';
 
 interface ExploreViewProps {
    onPlantClick?: (plant: PlantItem) => void;

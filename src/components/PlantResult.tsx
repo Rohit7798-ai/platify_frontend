@@ -2,7 +2,7 @@
 import React, { useState, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import { PlantData } from '../types';
-import { useAddToCollection } from '../src/hooks/usePlantify';
+import { useAddToCollection } from '../hooks/usePlantify';
 
 interface PlantResultProps {
   data?: PlantData;
@@ -57,7 +57,7 @@ const PlantResult: React.FC<PlantResultProps> = ({ data: propData, imageUrl: pro
     try {
       setIsSaving(true);
       await addToCollection({
-        name: data.commonName || data.plantName || 'Unknown Plant',
+        name: data.commonName || (data as any).plantName || 'Unknown Plant',
         scientificName: data.scientificName || '',
         image: imageUrl,
         tags: ['Scanned', ...(data.healthAssessment ? ['Diagnosis'] : [])],

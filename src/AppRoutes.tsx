@@ -1,19 +1,19 @@
 import React, { useEffect } from 'react';
 import { Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
-import HomeView from '../components/HomeView';
-import CameraView from '../components/CameraView';
-import PlantResult from '../components/PlantResult';
-import PlantDetailView from '../components/PlantDetailView';
-import CollectionView from '../components/CollectionView';
-import ProfileView from '../components/ProfileView';
-import AssistantView from '../components/AssistantView';
-import ExploreView from '../components/ExploreView';
-import CommunityView from '../components/CommunityView';
-import HistoryView from '../components/HistoryView';
-import BottomNav from '../components/BottomNav';
+import HomeView from './components/HomeView';
+import CameraView from './components/CameraView';
+import PlantResult from './components/PlantResult';
+import PlantDetailView from './components/PlantDetailView';
+import CollectionView from './components/CollectionView';
+import ProfileView from './components/ProfileView';
+import AssistantView from './components/AssistantView';
+import ExploreView from './components/ExploreView';
+import CommunityView from './components/CommunityView';
+import HistoryView from './components/HistoryView';
+import BottomNav from './components/BottomNav';
 import LoginView from './components/LoginView';
 import { useAuth } from './store/useAuthStore';
-import AnalyzingView from '../components/AnalyzingView';
+import AnalyzingView from './components/AnalyzingView';
 
 // Auth Guard Wrapper
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
