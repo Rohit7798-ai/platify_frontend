@@ -40,8 +40,7 @@ const LoginView: React.FC<LoginViewProps> = ({ initialMode = 'signin', onComplet
                 if (onComplete) onComplete();
             } else if (mode === 'signup') {
                 await register(email, password, fullName);
-                alert('Registration successful! Please check your email to verify your account before logging in.');
-                setMode('signin');
+                if (onComplete) onComplete();
             } else if (mode === 'reset') {
                 await resetPassword(email);
                 setResetSent(true);
@@ -52,7 +51,8 @@ const LoginView: React.FC<LoginViewProps> = ({ initialMode = 'signin', onComplet
                 setMode('signin');
             }
         } catch (err: any) {
-            setError(err.message);
+            const serverMsg = err.response?.data?.error || err.response?.data?.message || err.message || 'An unexpected error occurred.';
+            setError(serverMsg);
         } finally {
             setLoading(false);
         }

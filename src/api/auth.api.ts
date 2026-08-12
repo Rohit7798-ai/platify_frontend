@@ -35,9 +35,15 @@ export const authApi = {
     return data;
   },
 
-  async register(email: string, password: string, fullName: string) {
+  async register(email: string, password: string, fullName: string): Promise<AuthResponse> {
     const res = await apiClient.post('/auth/register', { email, password, fullName });
-    return extractData(res);
+    const data = extractData<AuthResponse>(res);
+
+    // Store tokens
+    localStorage.setItem('plantify_access_token', data.tokens.accessToken);
+    localStorage.setItem('plantify_refresh_token', data.tokens.refreshToken);
+
+    return data;
   },
 
   async resetPassword(email: string) {

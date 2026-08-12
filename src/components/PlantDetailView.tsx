@@ -3,6 +3,7 @@ import React, { useState, useRef } from 'react';
 import { useParams } from 'react-router-dom';
 import { usePlantDetail } from '../hooks/usePlantify';
 import { PlantItem } from '../types';
+import ShareCardModal from './ShareCardModal';
 
 interface PlantDetailViewProps {
   onBack: () => void;
@@ -15,6 +16,7 @@ const PlantDetailView: React.FC<PlantDetailViewProps> = ({ onBack }) => {
   const [activeTab, setActiveTab] = useState<'overview' | 'care' | 'history' | 'timeline'>('overview');
   const [reminders, setReminders] = useState<Record<string, boolean>>({});
   const [showToast, setShowToast] = useState<string | null>(null);
+  const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   if (isLoading) {
@@ -38,7 +40,8 @@ const PlantDetailView: React.FC<PlantDetailViewProps> = ({ onBack }) => {
   }
 
   const plant = plantData as unknown as PlantItem;
-  const { data, image, date, growthTimeline, wateringHistory } = plant;
+  const data = plant?.data || (plant as any) || {};
+  const { image, date, growthTimeline, wateringHistory } = plant || {};
 
   // Dummy placeholders for similar plants since API only gives text
   const placeholders = [
@@ -129,14 +132,18 @@ Treatment: ${data.healthAssessment.treatment.join(', ')}
         </h2>
         <div className="flex items-center gap-1">
           <button
+            onClick={() => setIsShareModalOpen(true)}
+            className="flex items-center justify-center size-10 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-forest dark:text-emerald-300 hover:scale-105 transition-all shadow-xs"
+            title="Create Shareable Plant ID Card"
+          >
+            <span className="material-symbols-outlined">share</span>
+          </button>
+          <button
             onClick={copyToClipboard}
             className="flex items-center justify-center size-10 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
             title="Copy information"
           >
             <span className="material-symbols-outlined">content_copy</span>
-          </button>
-          <button className="flex items-center justify-center size-10 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-colors">
-            <span className="material-symbols-outlined">more_vert</span>
           </button>
         </div>
       </header>
@@ -145,8 +152,13 @@ Treatment: ${data.healthAssessment.treatment.join(', ')}
         {/* Hero Image */}
         <div className="relative w-full aspect-square md:aspect-video bg-gray-100 dark:bg-zinc-800">
           <img
-            src={image}
+            src={image || 'https://images.unsplash.com/photo-1614594975525-e45190c55d0b?w=600&auto=format&fit=crop&q=80'}
             alt={plant.name}
+            referrerPolicy="no-referrer"
+            onError={(e) => {
+              e.currentTarget.onerror = null;
+              e.currentTarget.src = 'https://images.unsplash.com/photo-1614594975525-e45190c55d0b?w=600&auto=format&fit=crop&q=80';
+            }}
             className="w-full h-full object-cover"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-background-light dark:from-background-dark to-transparent opacity-90"></div>
@@ -173,7 +185,15 @@ Treatment: ${data.healthAssessment.treatment.join(', ')}
                 </div>
               )}
             </div>
-            <p className="text-xs text-text-secondary dark:text-gray-500 mt-2">Added on {date}</p>
+            <div className="flex items-center justify-between mt-2">
+              <p className="text-xs text-text-secondary dark:text-gray-500">Added on {date}</p>
+              <button
+                onClick={() => setIsShareModalOpen(true)}
+                className="px-3 py-1.5 rounded-full bg-forest text-white font-bold text-xs shadow-md flex items-center gap-1.5 active:scale-95 transition-all"
+              >
+                <span className="material-symbols-outlined text-sm">share</span> Plant ID Card
+              </button>
+            </div>
           </div>
         </div>
 
@@ -415,6 +435,21 @@ Treatment: ${data.healthAssessment.treatment.join(', ')}
 
         </div>
       </main>
+
+      {/* Share ID Card Modal */}
+      {isShareModalOpen && (
+        <ShareCardModal
+          plantName={data?.commonName || plant.name}
+          scientificName={data?.scientificName || plant.scientificName}
+          plantImage={image || 'https://images.unsplash.com/photo-1614594975525-e45190c55d0b?w=600&auto=format&fit=crop&q=80'}
+          careStats={{
+            water: data?.careInstructions?.water,
+            light: data?.careInstructions?.light,
+            petSafe: !data?.isToxic
+          }}
+          onClose={() => setIsShareModalOpen(false)}
+        />
+      )}
 
       {/* Toast Notification */}
       {showToast && (

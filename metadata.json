@@ -1,0 +1,10 @@
+{
+  "name": "Plantify",
+  "description": "AI-powered plant identification, disease diagnosis, and care platform",
+  "requestFramePermissions": [
+    "camera"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

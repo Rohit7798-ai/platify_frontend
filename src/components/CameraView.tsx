@@ -1,5 +1,6 @@
 
 import React, { useRef, useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 
 interface CameraViewProps {
   onCapture: (imageSrc: string, mode: 'identify' | 'diagnose') => void;
@@ -9,16 +10,46 @@ interface CameraViewProps {
 }
 
 const CameraView: React.FC<CameraViewProps> = ({ onCapture, onClose, onUpload, initialMode = 'identify' }) => {
+  const location = useLocation();
+  const navState = location.state as { initialMode?: 'identify' | 'diagnose' } || {};
+  const effectiveMode = navState.initialMode || initialMode;
+
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const activeStreamRef = useRef<MediaStream | null>(null);
 
-  const [mode, setMode] = useState<'identify' | 'diagnose'>(initialMode);
+  const [mode, setMode] = useState<'identify' | 'diagnose'>(effectiveMode);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isCapturing, setIsCapturing] = useState(false);
   const [flashOn, setFlashOn] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
+
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(true);
+  };
+
+  const handleDragLeave = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.currentTarget.contains(e.relatedTarget as Node)) return;
+    setIsDragging(false);
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(false);
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+      const file = e.dataTransfer.files[0];
+      if (file.type.startsWith('image/')) {
+        onUpload(file);
+      }
+    }
+  };
 
   // Theme colors based on mode
   const themeColor = mode === 'identify' ? '#4ade80' : '#f59e0b'; // green-400 : amber-500
@@ -135,7 +166,22 @@ const CameraView: React.FC<CameraViewProps> = ({ onCapture, onClose, onUpload, i
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex flex-col bg-black overflow-hidden font-sans select-none">
+    <div 
+      onDragOver={handleDragOver}
+      onDragLeave={handleDragLeave}
+      onDrop={handleDrop}
+      className="fixed inset-0 z-[100] flex flex-col bg-black overflow-hidden font-sans select-none"
+    >
+      {/* Drag and drop overlay */}
+      {isDragging && (
+        <div className="absolute inset-0 z-50 bg-emerald-950/90 backdrop-blur-md flex flex-col items-center justify-center p-8 text-center text-white border-4 border-dashed border-emerald-400 animate-fade-in pointer-events-none">
+          <div className="p-6 bg-emerald-500/20 rounded-full mb-4 ring-2 ring-emerald-400/40 animate-bounce">
+            <span className="material-symbols-outlined text-6xl text-emerald-300">file_upload</span>
+          </div>
+          <h2 className="text-2xl font-bold text-white mb-2">Drop Plant Photo Here</h2>
+          <p className="text-sm text-emerald-200">Release to upload and run AI analysis</p>
+        </div>
+      )}
 
       {/* 1. Camera Feed */}
       <div className="absolute inset-0 z-0">

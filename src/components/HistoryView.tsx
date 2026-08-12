@@ -40,8 +40,9 @@ const HistoryView: React.FC = () => {
 
     const filteredScans = scans.filter(scan => {
         const plantName = scan.data?.plantName || scan.data?.name || scan.data?.commonName || '';
+        const scanType = scan.type || 'identify';
         return plantName.toLowerCase().includes(searchQuery.toLowerCase()) || 
-               scan.type.toLowerCase().includes(searchQuery.toLowerCase());
+               scanType.toLowerCase().includes(searchQuery.toLowerCase());
     });
 
     const handleCopy = (content: any) => {

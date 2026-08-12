@@ -2,6 +2,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useChatMessage } from '../hooks/usePlantify';
 import { ChatMessage } from '../types';
+import { useTheme } from '../context/ThemeContext';
 
 // Utility to compress image inside the component to avoid prop drilling from App
 const compressImage = (file: File): Promise<string> => {
@@ -39,6 +40,7 @@ const compressImage = (file: File): Promise<string> => {
 };
 
 const AssistantView: React.FC = () => {
+  const { isDarkMode, toggleDarkMode } = useTheme();
   const { mutateAsync: sendMessage } = useChatMessage();
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
@@ -51,6 +53,7 @@ const AssistantView: React.FC = () => {
   const [inputText, setInputText] = useState('');
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [isTyping, setIsTyping] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -77,6 +80,36 @@ const AssistantView: React.FC = () => {
       } catch (err) {
         console.error("Image processing error", err);
         alert("Failed to process image. Please try another one.");
+      }
+    }
+  };
+
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(true);
+  };
+
+  const handleDragLeave = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.currentTarget.contains(e.relatedTarget as Node)) return;
+    setIsDragging(false);
+  };
+
+  const handleDrop = async (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(false);
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+      const file = e.dataTransfer.files[0];
+      if (file.type.startsWith('image/')) {
+        try {
+          const compressed = await compressImage(file);
+          setSelectedImage(compressed);
+        } catch (err) {
+          console.error("Image processing error", err);
+        }
       }
     }
   };
@@ -150,7 +183,14 @@ const AssistantView: React.FC = () => {
             Online
           </span>
         </div>
-        <div className="flex w-8 items-center justify-end">
+        <div className="flex items-center justify-end gap-1">
+          <button 
+            onClick={toggleDarkMode}
+            title={isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+            className="flex items-center justify-center size-8 rounded-full text-forest dark:text-amber-300 hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
+          >
+            <span className="material-symbols-outlined text-lg">{isDarkMode ? 'light_mode' : 'dark_mode'}</span>
+          </button>
           <button 
              onClick={() => setMessages([messages[0]])} 
              className="flex items-center justify-center size-8 rounded-full text-text-secondary dark:text-gray-400 hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
@@ -252,14 +292,30 @@ const AssistantView: React.FC = () => {
               </div>
             )}
 
-            <div className="flex items-end gap-2 bg-white dark:bg-zinc-800 p-2 rounded-3xl shadow-lg border border-gray-100 dark:border-zinc-700 ring-1 ring-black/5">
-                <button 
-                   onClick={() => fileInputRef.current?.click()}
-                   className="p-3 text-text-secondary dark:text-gray-400 hover:text-forest dark:hover:text-sage transition-colors rounded-full hover:bg-gray-100 dark:hover:bg-white/5"
-                   title="Add Photo"
-                >
-                   <span className="material-symbols-outlined">add_photo_alternate</span>
-                </button>
+            <div 
+              onDragOver={handleDragOver}
+              onDragLeave={handleDragLeave}
+              onDrop={handleDrop}
+              className={`relative flex items-end gap-2 bg-white dark:bg-zinc-800 p-2 rounded-3xl shadow-lg border transition-all ${
+                isDragging 
+                  ? 'border-emerald-500 ring-2 ring-emerald-500 bg-emerald-50/50 dark:bg-emerald-950/30 scale-[1.01]' 
+                  : 'border-gray-100 dark:border-zinc-700 ring-1 ring-black/5'
+              }`}
+            >
+              {isDragging && (
+                <div className="absolute inset-0 z-20 bg-emerald-600/90 rounded-3xl flex items-center justify-center gap-2 text-white font-semibold text-sm backdrop-blur-sm animate-fade-in pointer-events-none">
+                  <span className="material-symbols-outlined text-xl animate-bounce">upload_file</span>
+                  <span>Drop photo here to attach</span>
+                </div>
+              )}
+
+              <button 
+                onClick={() => fileInputRef.current?.click()}
+                className="p-3 text-text-secondary dark:text-gray-400 hover:text-forest dark:hover:text-sage transition-colors rounded-full hover:bg-gray-100 dark:hover:bg-white/5"
+                title="Add or Drag & Drop Photo"
+              >
+                <span className="material-symbols-outlined">add_photo_alternate</span>
+              </button>
                 <input 
                    ref={fileInputRef}
                    type="file"

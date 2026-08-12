@@ -1,6 +1,7 @@
 
 import React from 'react';
 import { CommunityPost } from '../types';
+import { useTheme } from '../context/ThemeContext';
 
 const mockPosts: CommunityPost[] = [
   {
@@ -28,14 +29,25 @@ const mockPosts: CommunityPost[] = [
 ];
 
 const CommunityView: React.FC = () => {
+  const { isDarkMode, toggleDarkMode } = useTheme();
+
   return (
     <div className="relative flex min-h-screen w-full flex-col overflow-x-hidden bg-background-light dark:bg-background-dark pb-28">
       {/* Header */}
       <div className="sticky top-0 z-10 flex items-center bg-background-light/95 dark:bg-background-dark/95 px-4 py-3 justify-between backdrop-blur-md border-b border-black/5 dark:border-white/5">
         <h2 className="text-xl font-semibold leading-tight flex-1 font-display text-text-primary dark:text-white">Community</h2>
-        <button className="size-9 rounded-full bg-forest dark:bg-green-600 text-white flex items-center justify-center shadow-lg active:scale-95 transition-transform">
-           <span className="material-symbols-outlined text-lg">add</span>
-        </button>
+        <div className="flex items-center gap-2">
+          <button 
+            onClick={toggleDarkMode}
+            title={isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+            className="size-9 rounded-full bg-white dark:bg-white/10 shadow-subtle dark:shadow-subtle-dark flex items-center justify-center text-forest dark:text-amber-300 hover:scale-105 active:scale-95 transition-all"
+          >
+            <span className="material-symbols-outlined text-xl">{isDarkMode ? 'light_mode' : 'dark_mode'}</span>
+          </button>
+          <button className="size-9 rounded-full bg-forest dark:bg-green-600 text-white flex items-center justify-center shadow-lg active:scale-95 transition-transform">
+             <span className="material-symbols-outlined text-lg">add</span>
+          </button>
+        </div>
       </div>
 
       <main className="flex-grow px-4 pt-4 flex flex-col gap-6 animate-spring-in">
@@ -69,7 +81,16 @@ const CommunityView: React.FC = () => {
                  </div>
 
                  {/* Post Image */}
-                 <img src={post.image} className="w-full aspect-[4/3] object-cover" />
+                 <img 
+                   src={post.image} 
+                   alt={post.caption}
+                   referrerPolicy="no-referrer"
+                   onError={(e) => {
+                     e.currentTarget.onerror = null;
+                     e.currentTarget.src = 'https://images.unsplash.com/photo-1614594975525-e45190c55d0b?w=600&auto=format&fit=crop&q=80';
+                   }}
+                   className="w-full aspect-[4/3] object-cover" 
+                 />
 
                  {/* Post Actions */}
                  <div className="px-4 py-3 flex items-center gap-4">

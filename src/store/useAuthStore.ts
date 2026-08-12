@@ -24,6 +24,7 @@ interface AuthState {
   logout: () => Promise<void>;
   resetPassword: (email: string) => Promise<void>;
   updatePassword: (password: string) => Promise<void>;
+  updateProfile: (profile: Partial<UserProfile>) => void;
 }
 
 const AuthContext = createContext<AuthState | undefined>(undefined);
@@ -86,10 +87,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const register = useCallback(async (email: string, password: string, fullName: string) => {
     setIsLoading(true);
     try {
-      await authApi.register(email, password, fullName);
+      const response = await authApi.register(email, password, fullName);
+      const userProfile: UserProfile = {
+        id: (response.user as any).id || 'user-' + Date.now(),
+        name: response.user.name,
+        email: response.user.email,
+        image: response.user.image,
+        joinedDate: response.user.joinedDate,
+        level: response.user.level || 1,
+      };
+      setUser(userProfile);
+      localStorage.setItem('plantify_user', JSON.stringify(userProfile));
     } finally {
       setIsLoading(false);
     }
+  }, []);
+
+  const updateProfile = useCallback((profileUpdates: Partial<UserProfile>) => {
+    setUser(prev => {
+      if (!prev) return prev;
+      const updated = { ...prev, ...profileUpdates };
+      localStorage.setItem('plantify_user', JSON.stringify(updated));
+      return updated;
+    });
   }, []);
 
   const logout = useCallback(async () => {
@@ -130,6 +150,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     logout,
     resetPassword,
     updatePassword,
+    updateProfile,
   };
 
   return React.createElement(AuthContext.Provider, { value }, children);

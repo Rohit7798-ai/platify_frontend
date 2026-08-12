@@ -1,5 +1,18 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Global dark theme root defaults */
+html.dark, body.dark {
+  background-color: #121A15;
+  color: #F6F8F6;
+  color-scheme: dark;
+}
+
+html, body {
+  transition: background-color 0.25s ease-in-out, color 0.25s ease-in-out;
+}
+
 /* Custom theme using Tailwind v4 @theme directive */
 @theme {
   /* Colors */

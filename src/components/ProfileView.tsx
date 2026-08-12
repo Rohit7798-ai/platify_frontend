@@ -81,7 +81,6 @@ const ProfileView: React.FC<ProfileViewProps> = ({
 
       onUpdateProfile(newProfile);
       setIsEditing(false);
-      alert("Registration Successful!");
     }
   };
 

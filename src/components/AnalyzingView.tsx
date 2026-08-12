@@ -43,7 +43,7 @@ const AnalyzingView: React.FC<AnalyzingViewProps> = ({ imageUrl: propImageUrl })
                 setProgress((prev) => Math.min(prev + 15, 80));
               } else if (event.type === 'result') {
                 setProgress(100);
-                const plantData = event.data;
+                const plantData = event.data?.plantData || event.data;
                 
                 // Save to Backend DB
                 try {

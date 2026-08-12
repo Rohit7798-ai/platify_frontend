@@ -10,9 +10,11 @@ import AssistantView from './components/AssistantView';
 import ExploreView from './components/ExploreView';
 import CommunityView from './components/CommunityView';
 import HistoryView from './components/HistoryView';
+import CareCalendarView from './components/CareCalendarView';
 import BottomNav from './components/BottomNav';
 import LoginView from './components/LoginView';
 import { useAuth } from './store/useAuthStore';
+import { useTheme } from './context/ThemeContext';
 import AnalyzingView from './components/AnalyzingView';
 
 // Auth Guard Wrapper
@@ -68,7 +70,8 @@ const MainLayout = ({ children }: { children: React.ReactNode }) => {
 
 export const AppRoutes: React.FC = () => {
   const navigate = useNavigate();
-  const { user, logout, isAuthenticated } = useAuth();
+  const { user, logout, updateProfile, isAuthenticated } = useAuth();
+  const { isDarkMode, toggleDarkMode } = useTheme();
 
   return (
     <Routes>
@@ -92,6 +95,7 @@ export const AppRoutes: React.FC = () => {
               }}
               onRecentPlantClick={(plant) => navigate(`/plant/${plant.id}`)}
               onViewAllClick={() => navigate('/explore')}
+              onCalendarClick={() => navigate('/calendar')}
             />
           </MainLayout>
         </ProtectedRoute>
@@ -127,13 +131,11 @@ export const AppRoutes: React.FC = () => {
         <ProtectedRoute>
           <MainLayout>
             <ProfileView 
-              isDarkMode={document.documentElement.classList.contains('dark')}
-              onToggleDarkMode={() => {
-                 document.documentElement.classList.toggle('dark');
-              }}
+              isDarkMode={isDarkMode}
+              onToggleDarkMode={toggleDarkMode}
               onViewCollection={() => navigate('/collection')}
               userProfile={user}
-              onUpdateProfile={() => {}}
+              onUpdateProfile={updateProfile}
               onLogout={logout}
             />
           </MainLayout>
@@ -185,7 +187,17 @@ export const AppRoutes: React.FC = () => {
         <ProtectedRoute>
           <CollectionView 
             onPlantClick={(plant) => navigate(`/plant/${plant.id}`)}
-            onUploadClick={() => navigate('/scan')}
+            onUploadClick={(file) => {
+              if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                  navigate('/analyzing', { state: { imageUrl: e.target?.result as string, mode: 'identify' } });
+                };
+                reader.readAsDataURL(file);
+              } else {
+                navigate('/scan');
+              }
+            }}
             onBack={() => navigate(-1)}
           />
         </ProtectedRoute>
@@ -194,6 +206,12 @@ export const AppRoutes: React.FC = () => {
       <Route path="/history" element={
         <ProtectedRoute>
           <HistoryView />
+        </ProtectedRoute>
+      } />
+
+      <Route path="/calendar" element={
+        <ProtectedRoute>
+          <CareCalendarView onBack={() => navigate(-1)} />
         </ProtectedRoute>
       } />
 

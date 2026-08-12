@@ -1,6 +1,7 @@
-import React, { useRef, useEffect } from 'react';
+import React, { useRef, useState } from 'react';
 import { PlantItem } from '../types';
 import { useRecentScans } from '../hooks/usePlantify';
+import { useTheme } from '../context/ThemeContext';
 
 interface HomeViewProps {
   onScanClick: () => void;
@@ -8,6 +9,7 @@ interface HomeViewProps {
   onRecentPlantClick: (plant: PlantItem) => void;
   onViewAllClick: () => void;
   onDiagnoseClick: () => void;
+  onCalendarClick?: () => void;
 }
 
 const HomeView: React.FC<HomeViewProps> = ({
@@ -15,9 +17,12 @@ const HomeView: React.FC<HomeViewProps> = ({
   onUploadClick,
   onRecentPlantClick,
   onViewAllClick,
-  onDiagnoseClick
+  onDiagnoseClick,
+  onCalendarClick
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [isDragging, setIsDragging] = useState(false);
+  const { isDarkMode, toggleDarkMode } = useTheme();
   
   const { data: recentScansData } = useRecentScans();
 
@@ -30,6 +35,31 @@ const HomeView: React.FC<HomeViewProps> = ({
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       onUploadClick(e.target.files[0]);
+    }
+  };
+
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(true);
+  };
+
+  const handleDragLeave = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.currentTarget.contains(e.relatedTarget as Node)) return;
+    setIsDragging(false);
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(false);
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+      const file = e.dataTransfer.files[0];
+      if (file.type.startsWith('image/')) {
+        onUploadClick(file);
+      }
     }
   };
 
@@ -52,20 +82,47 @@ const HomeView: React.FC<HomeViewProps> = ({
           </h1>
           <p className="text-text-secondary dark:text-gray-400 text-sm font-medium">Ready to find some plants?</p>
         </div>
-        <div className="size-10 rounded-full bg-white dark:bg-white/10 shadow-subtle flex items-center justify-center">
-          <span className="material-symbols-outlined text-forest dark:text-sage">notifications</span>
+        <div className="flex items-center gap-2">
+          <button 
+            onClick={toggleDarkMode}
+            title={isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+            className="size-10 rounded-full bg-white dark:bg-white/10 shadow-subtle dark:shadow-subtle-dark flex items-center justify-center text-forest dark:text-amber-300 hover:scale-105 active:scale-95 transition-all"
+          >
+            <span className="material-symbols-outlined">{isDarkMode ? 'light_mode' : 'dark_mode'}</span>
+          </button>
+          <div className="size-10 rounded-full bg-white dark:bg-white/10 shadow-subtle dark:shadow-subtle-dark flex items-center justify-center">
+            <span className="material-symbols-outlined text-forest dark:text-sage">notifications</span>
+          </div>
         </div>
       </div>
 
       <div className="px-6 flex flex-col gap-6">
 
-        {/* Main Hero Card */}
-        <div className="relative w-full rounded-3xl overflow-hidden shadow-modern dark:shadow-none min-h-[300px] flex flex-col justify-end group transition-transform duration-500 hover:scale-[1.01]">
+        {/* Main Hero Card with Drag & Drop */}
+        <div 
+          onDragOver={handleDragOver}
+          onDragLeave={handleDragLeave}
+          onDrop={handleDrop}
+          className={`relative w-full rounded-3xl overflow-hidden shadow-modern dark:shadow-none min-h-[300px] flex flex-col justify-end group transition-all duration-300 hover:scale-[1.01] ${
+            isDragging ? 'ring-4 ring-emerald-500 ring-offset-4 ring-offset-background-light dark:ring-offset-background-dark scale-[1.02]' : ''
+          }`}
+        >
           {/* Background Image with Overlay */}
           <div className="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-105"
             style={{ backgroundImage: 'url("https://images.unsplash.com/photo-1592150621744-aca64f48394a?q=80&w=1000&auto=format&fit=crop")' }}>
           </div>
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
+
+          {/* Drag & Drop Overlay */}
+          {isDragging && (
+            <div className="absolute inset-0 z-30 bg-emerald-950/85 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center text-white border-2 border-dashed border-emerald-400 rounded-3xl animate-fade-in">
+              <div className="p-4 bg-emerald-500/20 rounded-full mb-3 ring-1 ring-emerald-400/40 animate-bounce">
+                <span className="material-symbols-outlined text-4xl text-emerald-300">file_upload</span>
+              </div>
+              <h3 className="font-display text-xl font-bold text-white mb-1">Drop plant photo here</h3>
+              <p className="text-xs text-emerald-200">Release to instantly analyze with AI</p>
+            </div>
+          )}
 
           {/* Glassmorphic Content Area */}
           <div className="relative z-10 p-6 backdrop-blur-[2px] bg-white/10 border-t border-white/20">
@@ -77,7 +134,7 @@ const HomeView: React.FC<HomeViewProps> = ({
                 Identify a new plant
               </h2>
               <p className="text-gray-200 text-sm font-medium leading-relaxed max-w-[90%]">
-                AI-powered plant identification in seconds. Just point and scan.
+                AI-powered plant identification in seconds. Drag & drop or upload a photo.
               </p>
             </div>
 
@@ -95,32 +152,58 @@ const HomeView: React.FC<HomeViewProps> = ({
 
               <button
                 onClick={handleUploadClick}
-                className="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center text-white hover:bg-white/30 transition-all active:scale-95"
-                title="Upload Photo"
+                className={`h-12 px-4 rounded-2xl bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center text-white hover:bg-white/30 transition-all active:scale-95 gap-2 font-medium text-sm ${
+                  isDragging ? 'bg-emerald-500 border-emerald-400' : ''
+                }`}
+                title="Drag & drop or click to upload photo"
               >
                 <span className="material-symbols-outlined text-xl">upload_file</span>
+                <span className="hidden sm:inline">Upload / Drop</span>
               </button>
             </div>
           </div>
         </div>
 
-        {/* Plant Doctor Card */}
-        <div
-          onClick={onDiagnoseClick}
-          className="relative overflow-hidden rounded-2xl bg-orange-50 dark:bg-orange-900/10 border border-orange-100 dark:border-orange-900/20 p-5 flex items-center justify-between cursor-pointer active:scale-95 transition-all shadow-subtle dark:shadow-none group"
-        >
-          <div className="absolute -right-4 -bottom-4 size-24 rounded-full bg-orange-100 dark:bg-orange-800/20 group-hover:scale-110 transition-transform"></div>
-          <div className="flex flex-col gap-1 relative z-10">
-            <h3 className="font-display font-bold text-text-primary dark:text-white text-lg flex items-center gap-2">
-              <span className="material-symbols-outlined text-orange-500">stethoscope</span>
-              Plant Doctor
-            </h3>
-            <p className="text-xs text-text-secondary dark:text-gray-400 max-w-[200px]">
-              Upload a photo of a sick plant to detect diseases and get treatment advice.
-            </p>
+        {/* Quick Tools Grid: Plant Doctor & Care Calendar */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {/* Plant Doctor Card */}
+          <div
+            onClick={onDiagnoseClick}
+            className="relative overflow-hidden rounded-2xl bg-orange-50 dark:bg-orange-900/10 border border-orange-100 dark:border-orange-900/20 p-4 flex items-center justify-between cursor-pointer active:scale-95 transition-all shadow-subtle dark:shadow-none group"
+          >
+            <div className="absolute -right-4 -bottom-4 size-20 rounded-full bg-orange-100 dark:bg-orange-800/20 group-hover:scale-110 transition-transform"></div>
+            <div className="flex flex-col gap-1 relative z-10">
+              <h3 className="font-display font-bold text-text-primary dark:text-white text-base flex items-center gap-1.5">
+                <span className="material-symbols-outlined text-orange-500 text-lg">stethoscope</span>
+                Plant Doctor
+              </h3>
+              <p className="text-xs text-text-secondary dark:text-gray-400">
+                Detect plant diseases & get diagnosis.
+              </p>
+            </div>
+            <div className="size-8 rounded-full bg-white dark:bg-white/10 flex items-center justify-center text-orange-500 shadow-sm relative z-10 group-hover:bg-orange-500 group-hover:text-white transition-colors shrink-0">
+              <span className="material-symbols-outlined text-base">arrow_forward</span>
+            </div>
           </div>
-          <div className="size-10 rounded-full bg-white dark:bg-white/10 flex items-center justify-center text-orange-500 shadow-sm relative z-10 group-hover:bg-orange-500 group-hover:text-white transition-colors">
-            <span className="material-symbols-outlined">arrow_forward</span>
+
+          {/* Care Calendar & Timeline Card */}
+          <div
+            onClick={onCalendarClick}
+            className="relative overflow-hidden rounded-2xl bg-teal-50 dark:bg-teal-900/10 border border-teal-100 dark:border-teal-900/20 p-4 flex items-center justify-between cursor-pointer active:scale-95 transition-all shadow-subtle dark:shadow-none group"
+          >
+            <div className="absolute -right-4 -bottom-4 size-20 rounded-full bg-teal-100 dark:bg-teal-800/20 group-hover:scale-110 transition-transform"></div>
+            <div className="flex flex-col gap-1 relative z-10">
+              <h3 className="font-display font-bold text-text-primary dark:text-white text-base flex items-center gap-1.5">
+                <span className="material-symbols-outlined text-teal-600 dark:text-teal-400 text-lg">calendar_month</span>
+                Care Calendar
+              </h3>
+              <p className="text-xs text-text-secondary dark:text-gray-400">
+                Weekly watering & care schedule.
+              </p>
+            </div>
+            <div className="size-8 rounded-full bg-white dark:bg-white/10 flex items-center justify-center text-teal-600 dark:text-teal-400 shadow-sm relative z-10 group-hover:bg-teal-600 group-hover:text-white transition-colors shrink-0">
+              <span className="material-symbols-outlined text-base">arrow_forward</span>
+            </div>
           </div>
         </div>
 
@@ -164,7 +247,16 @@ const HomeView: React.FC<HomeViewProps> = ({
                   className="flex flex-col items-center gap-2 shrink-0 cursor-pointer group active:scale-95 transition-transform"
                 >
                   <div className="size-20 rounded-full p-1 border-2 border-sage/30 bg-white dark:bg-white/5 shadow-sm group-hover:border-forest transition-colors overflow-hidden">
-                    <img src={plant.image} alt={plant.name} className="w-full h-full object-cover rounded-full" />
+                    <img 
+                      src={plant.image || 'https://images.unsplash.com/photo-1614594975525-e45190c55d0b?w=600&auto=format&fit=crop&q=80'} 
+                      alt={plant.name} 
+                      referrerPolicy="no-referrer"
+                      onError={(e) => {
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.src = 'https://images.unsplash.com/photo-1614594975525-e45190c55d0b?w=600&auto=format&fit=crop&q=80';
+                      }}
+                      className="w-full h-full object-cover rounded-full" 
+                    />
                   </div>
                   <span className="text-xs font-medium text-text-primary dark:text-white group-hover:text-forest dark:group-hover:text-sage transition-colors truncate w-20 text-center">{plant.name}</span>
                 </div>
